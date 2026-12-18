@@ -5,6 +5,8 @@ import com.auca.rentalmanagement.model.LeaseStatus;
 import com.auca.rentalmanagement.repository.LeaseRepository;
 import com.auca.rentalmanagement.repository.RentPaymentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -172,4 +174,10 @@ public class LeaseService {
                 LeaseStatus.SIGNED
         );
     }
+
+    // Newly added method:
+    public Page<Lease> getPage(Pageable pageable) {
+        return leaseRepository.findAll(pageable);
+    }
 }
+

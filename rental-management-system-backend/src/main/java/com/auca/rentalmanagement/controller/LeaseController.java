@@ -4,6 +4,10 @@ import com.auca.rentalmanagement.model.Lease;
 import com.auca.rentalmanagement.model.LeaseStatus;
 import com.auca.rentalmanagement.service.LeaseService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -65,6 +69,23 @@ public class LeaseController {
         return new ResponseEntity<>(
                 leaseService.getBetweenDates(startDate, endDate),
                 HttpStatus.OK);
+    }
+
+    // Bonus: GET /api/leases/page?page=0&size=5&sort=startDate,desc
+    @GetMapping("/page")
+    public ResponseEntity<Page<Lease>> getPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "startDate,asc") String sort) {
+
+        String[] parts = sort.split(",");
+        Sort.Direction direction = Sort.Direction.ASC;
+        if (parts.length > 1 && parts[1].equalsIgnoreCase("desc")) {
+            direction = Sort.Direction.DESC;
+        }
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, parts[0]));
+
+        return new ResponseEntity<>(leaseService.getPage(pageable), HttpStatus.OK);
     }
 
     // Part A: Get lease by ID
